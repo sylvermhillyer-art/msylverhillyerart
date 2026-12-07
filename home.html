@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HOME</title>
+  <link rel="stylesheet" href="styles.css?v=65">
+  <script src="menu-animation.js?v=7" defer></script>
+</head>
+<body class="home-page">
+  <header class="home-header">
+    <div class="menu-wrap">
+      <button class="menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="home-menu">
+        <svg viewBox="0 0 25 13" aria-hidden="true">
+          <rect x="0" y="0" width="25" height="1.25"></rect>
+          <rect x="0" y="6" width="25" height="1.25"></rect>
+          <rect x="0" y="12" width="25" height="1.25"></rect>
+        </svg>
+      </button>
+      <nav id="home-menu" class="home-menu" aria-label="Page navigation">
+        <a href="home.html">HOME</a>
+        <div class="exhibitions-menu-item">
+          <a href="exhibitions.html">EXHIBITIONS</a>
+          <nav class="exhibitions-submenu" aria-label="Exhibitions">
+            <a href="interoception.html">Interoception</a>
+            <a href="on-the-nature-of.html">On The Nature Of</a>
+            <a href="byu-student-exhibition-2026.html">BYU Student Exhibition 2026</a>
+            <a href="byu-student-exhibition-2024.html">BYU Student Exhibition 2024</a>
+          </nav>
+        </div>
+        <div class="portfolio-menu-item">
+          <a href="portfolio.html">PORTFOLIO</a>
+          <nav class="portfolio-submenu" aria-label="Portfolio years">
+            <a href="2027.html">2027</a>
+            <a href="2026.html">2026</a>
+            <a href="2025.html">2025</a>
+            <a href="2024.html">2024</a>
+          </nav>
+        </div>
+        <a href="about.html">ABOUT</a>
+        <a href="contact.html">CONTACT</a>
+      </nav>
+    </div>
+
+    <a class="home-name" href="index.html">M. SYLVER HILLYER</a>
+
+    </header>
+
+  <main>
+    <div class="home-scroll-sequence">
+      <section class="home-hero">
+        <div class="home-hero-copy">
+          <h1>M. SYLVER HILLYER</h1>
+        </div>
+        <a class="scroll-down" href="#work" aria-label="Scroll to work">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 17l16 16 16-16"/></svg>
+        </a>
+      </section>
+
+      <section id="work" class="home-work" aria-label="Selected work">
+        <h2>SELECTED WORK</h2>
+        <div class="work-grid">
+          <article>
+            <a href="interoception.html" aria-label="View Interoception">
+              <div><img src="left-wall-edit-1.jpg" alt="Interoception"></div>
+              <h3>INTEROCEPTION</h3>
+            </a>
+          </article>
+          <article><div></div><h3>PROJECT TWO</h3></article>
+          <article><div></div><h3>PROJECT THREE</h3></article>
+          <article><div></div><h3>PROJECT FOUR</h3></article>
+          <article><div></div><h3>PROJECT FIVE</h3></article>
+          <article><div></div><h3>PROJECT SIX</h3></article>
+        </div>
+      </section>
+      <div class="work-transition-spacer" aria-hidden="true"></div>
+    </div>
+  </main>
+  <script>
+    const menuButton = document.querySelector(".menu-button");
+    const homeMenu = document.getElementById("home-menu");
+
+    menuButton.addEventListener("click", () => {
+      const open = menuButton.getAttribute("aria-expanded") === "true";
+      menuButton.setAttribute("aria-expanded", String(!open));
+      homeMenu.classList.toggle("is-open", !open);
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".menu-wrap")) {
+        menuButton.setAttribute("aria-expanded", "false");
+        homeMenu.classList.remove("is-open");
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        menuButton.setAttribute("aria-expanded", "false");
+        homeMenu.classList.remove("is-open");
+        menuButton.focus();
+      }
+    });
+
+    const scrollSequence = document.querySelector(".home-scroll-sequence");
+    const heroCopy = document.querySelector(".home-hero-copy");
+    const scrollDown = document.querySelector(".scroll-down");
+    const workSection = document.querySelector(".home-work");
+    const workHeading = workSection.querySelector("h2");
+    const workCards = Array.from(workSection.querySelectorAll(".work-grid article"));
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let sequenceStart = 0;
+      let headingFadeStart = 0;
+      let cardFadeStarts = [];
+      let photosComplete = 0;
+      let movementDistance = 0;
+      let releaseScrollY = 0;
+      let spacerDistance = 0;
+      let scrollPending = false;
+      let sequenceComplete = false;
+      const heroFadeDistance = 120;
+      const headingFadeDuration = 80;
+      const photoFadeDuration = 80;
+      const photoStagger = 30;
+      const postFadeMovement = 80;
+
+      const measureSequence = () => {
+        scrollSequence.classList.remove("is-sequence-enabled", "is-sequence-complete");
+        scrollSequence.style.removeProperty("--work-transition-distance");
+        const workTop = workSection.getBoundingClientRect().top + window.scrollY;
+
+        scrollSequence.classList.add("is-sequence-enabled");
+        const stickyTop = parseFloat(getComputedStyle(workSection).top);
+        const availableDistance = Math.max(1, stickyTop + workSection.offsetHeight - window.innerHeight);
+        sequenceStart = workTop - stickyTop;
+
+        const headingTop = workHeading.getBoundingClientRect().top + window.scrollY;
+        headingFadeStart = Math.max(heroFadeDistance, headingTop - window.innerHeight + 40);
+        const headingFadeEnd = headingFadeStart + headingFadeDuration;
+        const photoPinStart = sequenceStart - 150;
+        cardFadeStarts = workCards.map((card, index) => {
+          const photoTop = card.querySelector("div").getBoundingClientRect().top + window.scrollY;
+          const visibilityStart = photoTop - window.innerHeight + 50;
+          return Math.max(headingFadeEnd, visibilityStart, photoPinStart) + index * photoStagger;
+        });
+        photosComplete = Math.max(...cardFadeStarts.map((start) => start + photoFadeDuration));
+        movementDistance = Math.min(postFadeMovement, Math.max(0, availableDistance - (photosComplete - sequenceStart) - 1));
+        releaseScrollY = photosComplete + movementDistance;
+        spacerDistance = releaseScrollY - sequenceStart;
+        scrollSequence.style.setProperty("--work-transition-distance", `${spacerDistance}px`);
+      };
+
+      const updateSequence = () => {
+        if (sequenceComplete) {
+          if (window.scrollY >= sequenceStart) {
+            return;
+          }
+          sequenceComplete = false;
+          scrollDown.removeAttribute("aria-hidden");
+          scrollDown.removeAttribute("tabindex");
+          measureSequence();
+        }
+
+        const scrollPosition = window.scrollY;
+        const heroFade = Math.min(Math.max(scrollPosition / heroFadeDistance, 0), 1);
+        const headingFade = Math.min(Math.max((scrollPosition - headingFadeStart) / headingFadeDuration, 0), 1);
+
+        heroCopy.style.opacity = String(1 - heroFade);
+        scrollDown.style.opacity = String(1 - heroFade);
+        workHeading.style.opacity = String(headingFade);
+        workCards.forEach((card, index) => {
+          const photoFade = Math.min(Math.max((scrollPosition - cardFadeStarts[index]) / photoFadeDuration, 0), 1);
+          card.style.opacity = String(photoFade);
+        });
+
+        const moveDistance = Math.min(movementDistance, Math.max(0, scrollPosition - photosComplete));
+        workSection.style.transform = `translateY(${-moveDistance}px)`;
+
+        if (scrollPosition >= releaseScrollY) {
+          const overscroll = scrollPosition - releaseScrollY;
+          const finalScrollY = sequenceStart + movementDistance + overscroll;
+
+          workSection.style.transform = `translateY(${-movementDistance - overscroll}px)`;
+          scrollSequence.classList.remove("is-sequence-enabled");
+          scrollSequence.classList.add("is-sequence-complete");
+          scrollSequence.style.removeProperty("--work-transition-distance");
+          sequenceComplete = true;
+          heroCopy.style.opacity = "0";
+          scrollDown.style.opacity = "0";
+          scrollDown.setAttribute("aria-hidden", "true");
+          scrollDown.setAttribute("tabindex", "-1");
+          workHeading.style.removeProperty("opacity");
+          workCards.forEach((card) => card.style.removeProperty("opacity"));
+          workSection.style.removeProperty("transform");
+          window.scrollTo({ top: finalScrollY, behavior: "instant" });
+          return;
+        }
+      };
+
+      const onScroll = () => {
+        if (!scrollPending) {
+          scrollPending = true;
+          window.requestAnimationFrame(() => {
+            scrollPending = false;
+            updateSequence();
+          });
+        }
+      };
+
+      measureSequence();
+      updateSequence();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", () => {
+        if (!sequenceComplete && window.scrollY < sequenceStart) {
+          measureSequence();
+          updateSequence();
+        }
+      });
+
+      scrollDown.addEventListener("click", (event) => {
+        event.preventDefault();
+        window.scrollTo({
+          top: releaseScrollY,
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+        });
+      });
+    }
+  </script>
+</body>
+</html>

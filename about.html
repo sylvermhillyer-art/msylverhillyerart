@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ABOUT</title>
+  <link rel="stylesheet" href="styles.css?v=86">
+  <script src="menu-animation.js?v=7" defer></script>
+</head>
+<body class="inner-page about-page">
+  <header class="home-header">
+    <div class="menu-wrap">
+      <button class="menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="home-menu">
+        <svg viewBox="0 0 25 13" aria-hidden="true">
+          <rect x="0" y="0" width="25" height="1.25"></rect>
+          <rect x="0" y="6" width="25" height="1.25"></rect>
+          <rect x="0" y="12" width="25" height="1.25"></rect>
+        </svg>
+      </button>
+      <nav id="home-menu" class="home-menu" aria-label="Page navigation">
+        <a href="home.html">HOME</a>
+        <div class="exhibitions-menu-item">
+          <a href="exhibitions.html">EXHIBITIONS</a>
+          <nav class="exhibitions-submenu" aria-label="Exhibitions">
+            <a href="interoception.html">Interoception</a>
+            <a href="on-the-nature-of.html">On The Nature Of</a>
+            <a href="byu-student-exhibition-2026.html">BYU Student Exhibition 2026</a>
+            <a href="byu-student-exhibition-2024.html">BYU Student Exhibition 2024</a>
+          </nav>
+        </div>
+        <div class="portfolio-menu-item">
+          <a href="portfolio.html">PORTFOLIO</a>
+          <nav class="portfolio-submenu" aria-label="Portfolio years">
+            <a href="2027.html">2027</a>
+            <a href="2026.html">2026</a>
+            <a href="2025.html">2025</a>
+            <a href="2024.html">2024</a>
+          </nav>
+        </div>
+        <a href="about.html">ABOUT</a>
+        <a href="contact.html">CONTACT</a>
+      </nav>
+    </div>
+    <a class="home-name" href="index.html">M. SYLVER HILLYER</a>
+    </header>
+
+  <main class="about-main">
+    <h1>ABOUT</h1>
+    <div class="about-intro">
+      <div class="about-details">
+        <p>b. 2002, Edmonton, AB, Canada</p>
+        <p>Based in Utah</p>
+        <p class="about-email-row">Email: <a class="about-email-link" href="mailto:sylvermhillyer.art@gmail.com" title="Email sylvermhillyer.art@gmail.com"><img src="contact-email.jpg?v=2" alt="sylvermhillyer.art@gmail.com"></a></p>
+        <p>Instagram: <a class="about-instagram-link" href="https://www.instagram.com/sylver.mhillyer_art/" target="_blank" rel="noopener noreferrer">@sylver.mhillyer_art</a></p>
+      </div>
+      <img class="about-photo" src="about-photo.jpg?v=1" alt="Portrait of the artist holding a camera">
+    </div>
+    <p class="about-bio">To confront the uncomfortable, the vulnerable, and the outcast emotions is a driving force behind my art practice. I find so often emotions can be positive or negative or carefully choreographed, and in response I highlight the complexity of emotion by altering the way they are perceived through color and cropping. I take notice of what context is lost and what nuance remains by the end of my alterations. My work represents the complexity behind my personal range of emotions and how many emotions can be felt even in a single moment.</p>
+  </main>
+  <script>
+    const menuButton = document.querySelector(".menu-button");
+    const homeMenu = document.getElementById("home-menu");
+    menuButton.addEventListener("click", () => {
+      const open = menuButton.getAttribute("aria-expanded") === "true";
+      menuButton.setAttribute("aria-expanded", String(!open));
+      homeMenu.classList.toggle("is-open", !open);
+    });
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".menu-wrap")) {
+        menuButton.setAttribute("aria-expanded", "false");
+        homeMenu.classList.remove("is-open");
+      }
+    });
+  </script>
+</body>
+</html>
