@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INTEROCEPTION</title>
+  <link rel="stylesheet" href="styles.css?v=76">
+  <script src="menu-animation.js?v=7" defer></script>
+</head>
+<body class="inner-page">
+  <header class="home-header">
+    <div class="menu-wrap">
+      <button class="menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="home-menu">
+        <svg viewBox="0 0 25 13" aria-hidden="true"><rect x="0" y="0" width="25" height="1.25"/><rect x="0" y="6" width="25" height="1.25"/><rect x="0" y="12" width="25" height="1.25"/></svg>
+      </button>
+      <nav id="home-menu" class="home-menu" aria-label="Page navigation">
+        <a href="home.html">HOME</a>
+        <div class="exhibitions-menu-item">
+          <a href="exhibitions.html">EXHIBITIONS</a>
+          <nav class="exhibitions-submenu" aria-label="Exhibitions">
+            <a href="interoception.html">Interoception</a>
+            <a href="on-the-nature-of.html">On The Nature Of</a>
+            <a href="byu-student-exhibition-2026.html">BYU Student Exhibition 2026</a>
+            <a href="byu-student-exhibition-2024.html">BYU Student Exhibition 2024</a>
+          </nav>
+        </div>
+        <div class="portfolio-menu-item">
+          <a href="portfolio.html">PORTFOLIO</a>
+          <nav class="portfolio-submenu" aria-label="Portfolio years">
+            <a href="2027.html">2027</a><a href="2026.html">2026</a><a href="2025.html">2025</a><a href="2024.html">2024</a>
+          </nav>
+        </div>
+        <a href="about.html">ABOUT</a>
+        <a href="contact.html">CONTACT</a>
+      </nav>
+    </div>
+    <a class="home-name" href="index.html">M. SYLVER HILLYER</a>
+    </header>
+  <main class="simple-page interoception-page">
+    <h1>INTEROCEPTION</h1>
+    <p class="interoception-pronunciation">in-ter-oh-SEP-shun</p>
+    <div class="interoception-content">
+      <section class="interoception-statement">
+        <h2>Artist statement</h2>
+        <div class="interoception-statement-placeholder">Artist statement goes here.</div>
+      </section>
+      <button class="interoception-photo-button" type="button" aria-label="Open larger view of photograph">
+        <img class="interoception-feature-photo" src="left-wall-edit-1.jpg" alt="Photograph of artwork">
+      </button>
+    </div>
+    <div class="interoception-content">
+      <button class="interoception-photo-button" type="button" aria-label="Open larger view of photograph">
+        <img class="interoception-feature-photo" src="Right-Wall-Edit-1.jpg" alt="Photograph of artwork">
+      </button>
+      <section class="interoception-statement">
+        <h2>Artist statement</h2>
+        <div class="interoception-statement-placeholder">Artist statement goes here.</div>
+      </section>
+    </div>
+    <div class="portfolio-grid-wrap interoception-gallery">
+      <div class="portfolio-photo-grid" aria-label="Interoception photo placeholders">
+        <button class="portfolio-photo-placeholder" type="button" aria-label="Open enlarged blank placeholder for Photo 1">Photo 1</button>
+        <button class="portfolio-photo-placeholder" type="button" aria-label="Open enlarged blank placeholder for Photo 2">Photo 2</button>
+        <button class="portfolio-photo-placeholder" type="button" aria-label="Open enlarged blank placeholder for Photo 3">Photo 3</button>
+        <button class="portfolio-photo-placeholder" type="button" aria-label="Open enlarged blank placeholder for Photo 4">Photo 4</button>
+        <button class="portfolio-photo-placeholder" type="button" aria-label="Open enlarged blank placeholder for Photo 5">Photo 5</button>
+        <button class="portfolio-photo-placeholder" type="button" aria-label="Open enlarged blank placeholder for Photo 6">Photo 6</button>
+        <button class="portfolio-photo-placeholder" type="button" aria-label="Open enlarged blank placeholder for Photo 7">Photo 7</button>
+        <button class="portfolio-photo-placeholder" type="button" aria-label="Open enlarged blank placeholder for Photo 8">Photo 8</button>
+        <button class="portfolio-photo-placeholder" type="button" aria-label="Open enlarged blank placeholder for Photo 9">Photo 9</button>
+      </div>
+    </div>
+  </main>
+  <script>
+    const menuButton = document.querySelector(".menu-button");
+    const homeMenu = document.getElementById("home-menu");
+    menuButton.addEventListener("click", () => {
+      const open = menuButton.getAttribute("aria-expanded") === "true";
+      menuButton.setAttribute("aria-expanded", String(!open));
+      homeMenu.classList.toggle("is-open", !open);
+    });
+  </script>
+  <script src="photo-lightbox.js?v=2"></script>
+</body>
+</html>
