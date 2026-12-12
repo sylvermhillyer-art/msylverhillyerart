@@ -401,6 +401,13 @@ body {
   transition: top 0ms, visibility 500ms ease;
 }
 
+.home-menu.hover-open:not(.closing-locked) {
+  opacity: 1;
+  visibility: visible;
+  top: 0;
+  transition: top 0ms, visibility 500ms ease;
+}
+
 .menu-wrap:hover .home-menu:not(.closing-locked),
 .menu-wrap:focus-within .home-menu:not(.closing-locked) {
   opacity: 1;
@@ -410,6 +417,7 @@ body {
 }
 
 .home-menu.is-open:not(.has-opened):not(.closing-locked),
+.home-menu.hover-open:not(.has-opened):not(.closing-locked),
 .menu-wrap:hover .home-menu:not(.has-opened):not(.closing-locked),
 .menu-wrap:focus-within .home-menu:not(.has-opened):not(.closing-locked) {
   animation: home-menu-open-from-side 500ms ease forwards;
@@ -801,6 +809,57 @@ body {
   border: 1px dashed rgba(0, 31, 54, 0.5);
   background: #d7edf4;
   text-align: left;
+}
+
+.interoception-definition {
+  align-self: start;
+  color: #001f36;
+  text-align: left;
+}
+
+.interoception-definition h2 {
+  margin: 0 0 8px;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: none;
+}
+
+.interoception-pronunciation-line {
+  margin: 0 0 24px;
+  font-size: 19px;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.interoception-definition {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.interoception-definition span {
+  margin-right: 8px;
+}
+
+.interoception-example {
+  margin: 16px 0 0;
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.interoception-statement-copy {
+  margin: 0;
+  color: #001f36;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.interoception-statement-right {
+  align-self: center;
+  margin-top: 0px;
 }
 
 .interoception-photo-placeholder {

@@ -1,9 +1,10 @@
 (() => {
   const homeMenu = document.getElementById("home-menu");
   const menuWrap = homeMenu && homeMenu.closest(".menu-wrap");
-  const menuButton = menuWrap && menuWrap.querySelector(".menu-button");
   let closeWatchFrame = 0;
   let closeHoverTimer = 0;
+  let reopenHoverTimer = 0;
+  let closeAfterOpening = false;
   let closeThresholdReached = false;
 
   const cancelCloseHoverTimer = () => {
@@ -13,10 +14,12 @@
     }
   };
 
-  const isHoveringReopenTarget = () => (
-    homeMenu.matches(":hover")
-    || (menuButton && menuButton.matches(":hover"))
-  );
+  const cancelReopenHoverTimer = () => {
+    if (reopenHoverTimer) {
+      window.clearTimeout(reopenHoverTimer);
+      reopenHoverTimer = 0;
+    }
+  };
 
   const isInteracting = () => (
     menuWrap.matches(":hover")
@@ -41,33 +44,57 @@
     }
   };
 
-  const allowHoverToReverseClose = () => {
-    if (!closeThresholdReached || !homeMenu.classList.contains("closing-locked") || closeHoverTimer) {
+  const closeMenu = () => {
+    closeHoverTimer = 0;
+    if (menuWrap.matches(":hover")) {
       return;
     }
 
-    closeHoverTimer = window.setTimeout(() => {
-      closeHoverTimer = 0;
-      if (closeThresholdReached && homeMenu.classList.contains("closing-locked") && isHoveringReopenTarget()) {
-        closeThresholdReached = false;
-        homeMenu.classList.remove("closing-locked");
-      }
-    }, 300);
+    if (!homeMenu.classList.contains("has-opened")) {
+      closeAfterOpening = true;
+      return;
+    }
+
+    homeMenu.classList.remove("hover-open");
   };
 
   if (homeMenu && menuWrap) {
+    menuWrap.addEventListener("pointerenter", () => {
+      cancelCloseHoverTimer();
+      closeAfterOpening = false;
+
+      if (closeThresholdReached && homeMenu.classList.contains("closing-locked")) {
+        cancelReopenHoverTimer();
+        reopenHoverTimer = window.setTimeout(() => {
+          reopenHoverTimer = 0;
+          if (closeThresholdReached && homeMenu.classList.contains("closing-locked") && menuWrap.matches(":hover")) {
+            closeThresholdReached = false;
+            homeMenu.classList.remove("closing-locked");
+            homeMenu.classList.add("hover-open");
+          }
+        }, 300);
+        return;
+      }
+
+      cancelReopenHoverTimer();
+      homeMenu.classList.add("hover-open");
+    });
+
+    menuWrap.addEventListener("pointerleave", () => {
+      cancelReopenHoverTimer();
+      cancelCloseHoverTimer();
+      closeHoverTimer = window.setTimeout(closeMenu, 250);
+    });
+
     homeMenu.addEventListener("animationend", (event) => {
       if (event.target === homeMenu && event.animationName === "home-menu-open-from-side") {
         homeMenu.classList.add("has-opened");
+        if (closeAfterOpening && !menuWrap.matches(":hover")) {
+          closeAfterOpening = false;
+          homeMenu.classList.remove("hover-open");
+        }
       }
     });
-
-    homeMenu.addEventListener("pointerenter", allowHoverToReverseClose);
-    homeMenu.addEventListener("pointerleave", cancelCloseHoverTimer);
-    if (menuButton) {
-      menuButton.addEventListener("pointerenter", allowHoverToReverseClose);
-      menuButton.addEventListener("pointerleave", cancelCloseHoverTimer);
-    }
 
     homeMenu.addEventListener("transitionrun", (event) => {
       if (event.target !== homeMenu || event.propertyName !== "top") {
@@ -86,20 +113,11 @@
       }
 
       if (parseFloat(getComputedStyle(homeMenu).top) <= -homeMenu.offsetHeight + 2) {
+        cancelReopenHoverTimer();
         cancelCloseHoverTimer();
         closeThresholdReached = false;
         homeMenu.classList.remove("has-opened");
-        if (!menuWrap.matches(":hover") && !menuWrap.contains(document.activeElement)) {
-          homeMenu.classList.remove("closing-locked");
-        }
-      }
-    });
-
-    menuWrap.addEventListener("pointerleave", () => {
-      if (parseFloat(getComputedStyle(homeMenu).top) <= -homeMenu.offsetHeight + 2) {
-        cancelCloseHoverTimer();
-        closeThresholdReached = false;
-        homeMenu.classList.remove("has-opened", "closing-locked");
+        homeMenu.classList.remove("closing-locked");
       }
     });
   }
