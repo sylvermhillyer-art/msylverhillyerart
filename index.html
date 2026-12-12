@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M. Sylver Hillyer</title>
+  <link rel="stylesheet" href="styles.css?v=65">
+  <script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"></script>
+</head>
+<body>
+  <main class="landing">
+    <section class="photo-panel" aria-label="Portrait">
+      <img id="landing-photo" src="Self Portrait wccb 1 copy.jpg" alt="M. Sylver Hillyer" draggable="true">
+    </section>
+
+    <section class="content-panel">
+      <div class="brand">
+        <h1>M. SYLVER HILLYER</h1>
+        <nav class="nav-buttons" aria-label="Main navigation">
+          <a class="nav-button" href="home.html">HOME</a>
+          <a class="nav-button" href="portfolio.html">PORTFOLIO</a>
+          <a class="nav-button contact-button" href="contact.html">CONTACT</a>
+        </nav>
+      </div>
+
+      </section>
+  </main>
+  <script>
+    const photoPanel = document.querySelector(".photo-panel");
+    const photo = document.getElementById("landing-photo");
+    const upload = document.getElementById("photo-upload");
+    const reset = document.getElementById("photo-reset");
+
+    const cropScale = 1.15;
+    const cropOffsetX = 40;
+    let offsetX = 0;
+    let offsetY = 0;
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let offsetStartX = 0;
+    let offsetStartY = 0;
+
+    function clamp(value, minimum, maximum) {
+      return Math.min(Math.max(value, minimum), maximum);
+    }
+
+    function applyImageSettings() {
+      const excessX = (photoPanel.clientWidth * (cropScale - 1)) / 2;
+      const excessY = (photoPanel.clientHeight * (cropScale - 1)) / 2;
+      offsetX = clamp(offsetX, -excessX - cropOffsetX, excessX - cropOffsetX);
+      const imageOffsetX = offsetX + cropOffsetX;
+      offsetY = clamp(offsetY, -excessY, excessY);
+      photo.style.transform = `translate(${imageOffsetX}px, ${offsetY}px) scale(${cropScale})`;
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem("landingPhotoSettings", JSON.stringify({
+          src: photo.src,
+          offsetX,
+          offsetY
+        }));
+      } catch (error) {
+        console.warn("Could not save photo settings.", error);
+      }
+    }
+
+    function tifToPng(arrayBuffer) {
+      if (!window.UTIF) {
+        throw new Error("The TIFF image decoder could not load.");
+      }
+
+      const decodedPages = UTIF.decode(arrayBuffer);
+      if (!decodedPages.length) {
+        throw new Error("No image pages were found in this TIFF.");
+      }
+
+      const page = decodedPages[0];
+      UTIF.decodeImage(arrayBuffer, page);
+      const rgba = UTIF.toRGBA8(page);
+      const canvas = document.createElement("canvas");
+      canvas.width = page.width;
+      canvas.height = page.height;
+      const context = canvas.getContext("2d");
+      const pixels = new ImageData(new Uint8ClampedArray(rgba), page.width, page.height);
+      context.putImageData(pixels, 0, 0);
+      return canvas.toDataURL("image/png");
+    }
+
+    async function displayImageSource(source, fileName = "") {
+      const isTiff = /\.tiff?$|^data:image\/(?:tiff|x-tiff)/i.test(fileName || source);
+      if (!isTiff) {
+        photo.src = source;
+        return;
+      }
+
+      try {
+        let arrayBuffer;
+        if (source instanceof ArrayBuffer) {
+          arrayBuffer = source;
+        } else if (source.startsWith("data:")) {
+          const response = await fetch(source);
+          arrayBuffer = await response.arrayBuffer();
+        } else {
+          const response = await fetch(source);
+          arrayBuffer = await response.arrayBuffer();
+        }
+        photo.src = tifToPng(arrayBuffer);
+      } catch (error) {
+        alert(error.message || "This TIFF image could not be displayed.");
+      }
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("landingPhotoSettings"));
+      if (saved && saved.src) {
+        offsetX = Number(saved.offsetX) || 0;
+        offsetY = Number(saved.offsetY) || 0;
+        displayImageSource(saved.src).then(() => {
+          applyImageSettings();
+          saveSettings();
+        });
+      }
+    } catch (error) {
+      console.warn("Could not restore photo settings.", error);
+    }
+    applyImageSettings();
+
+    upload.addEventListener("change", async () => {
+      const file = upload.files && upload.files[0];
+      if (!file) return;
+
+      offsetX = 0;
+      offsetY = 0;
+      if (/\.tiff?$/i.test(file.name)) {
+        await displayImageSource(await file.arrayBuffer(), file.name);
+      } else {
+        await displayImageSource(await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        }), file.name);
+      }
+      applyImageSettings();
+      photoPanel.classList.add("controls-visible");
+      saveSettings();
+    });
+
+    reset.addEventListener("click", () => {
+      offsetX = 0;
+      offsetY = 0;
+      applyImageSettings();
+      saveSettings();
+    });
+
+    photoPanel.addEventListener("pointerdown", (event) => {
+      if (event.target.closest(".image-controls")) return;
+      dragging = true;
+      dragStartX = event.clientX;
+      dragStartY = event.clientY;
+      offsetStartX = offsetX;
+      offsetStartY = offsetY;
+      photoPanel.classList.add("is-dragging");
+      photoPanel.classList.remove("is-editing");
+      photoPanel.setPointerCapture(event.pointerId);
+    });
+
+    photoPanel.addEventListener("pointermove", (event) => {
+      if (!dragging) return;
+      offsetX = offsetStartX + event.clientX - dragStartX;
+      offsetY = offsetStartY + event.clientY - dragStartY;
+      applyImageSettings();
+    });
+
+    function stopDragging(event) {
+      if (!dragging) return;
+      dragging = false;
+      photoPanel.classList.remove("is-dragging");
+      photoPanel.classList.add("is-editing");
+      if (photoPanel.hasPointerCapture(event.pointerId)) {
+        photoPanel.releasePointerCapture(event.pointerId);
+      }
+      saveSettings();
+    }
+
+    photoPanel.addEventListener("pointerup", stopDragging);
+    photoPanel.addEventListener("pointercancel", stopDragging);
+
+    window.addEventListener("resize", applyImageSettings);
+  </script>
+</body>
+</html>
