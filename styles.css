@@ -401,6 +401,13 @@ body {
   transition: top 0ms, visibility 500ms ease;
 }
 
+.home-menu.hover-open:not(.closing-locked) {
+  opacity: 1;
+  visibility: visible;
+  top: 0;
+  transition: top 0ms, visibility 500ms ease;
+}
+
 .menu-wrap:hover .home-menu:not(.closing-locked),
 .menu-wrap:focus-within .home-menu:not(.closing-locked) {
   opacity: 1;
@@ -410,6 +417,7 @@ body {
 }
 
 .home-menu.is-open:not(.has-opened):not(.closing-locked),
+.home-menu.hover-open:not(.has-opened):not(.closing-locked),
 .menu-wrap:hover .home-menu:not(.has-opened):not(.closing-locked),
 .menu-wrap:focus-within .home-menu:not(.has-opened):not(.closing-locked) {
   animation: home-menu-open-from-side 500ms ease forwards;
