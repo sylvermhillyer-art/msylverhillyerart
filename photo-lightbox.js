@@ -141,6 +141,52 @@
     }
   });
 
+  let touchStart = null;
+  lightboxImage.addEventListener("touchstart", (event) => {
+    if (
+      !window.matchMedia("(max-width: 600px)").matches
+      || !dialog.open
+      || lightboxImage.hidden
+      || event.touches.length !== 1
+    ) {
+      touchStart = null;
+      return;
+    }
+
+    touchStart = {
+      x: event.touches[0].clientX,
+      y: event.touches[0].clientY,
+    };
+  }, { passive: true });
+
+  lightboxImage.addEventListener("touchend", (event) => {
+    if (
+      !touchStart
+      || !window.matchMedia("(max-width: 600px)").matches
+      || !dialog.open
+      || lightboxImage.hidden
+      || event.changedTouches.length !== 1
+    ) {
+      touchStart = null;
+      return;
+    }
+
+    const deltaX = event.changedTouches[0].clientX - touchStart.x;
+    const deltaY = event.changedTouches[0].clientY - touchStart.y;
+    touchStart = null;
+
+    if (Math.abs(deltaX) < 48 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    if (deltaX < 0 && currentPhotoIndex < photos.length - 1) {
+      openPhoto(photos[currentPhotoIndex + 1]);
+    } else if (deltaX > 0 && currentPhotoIndex > 0) {
+      openPhoto(photos[currentPhotoIndex - 1]);
+    }
+  }, { passive: true });
+
+  lightboxImage.addEventListener("touchcancel", () => {
+    touchStart = null;
+  }, { passive: true });
+
   main.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;
 

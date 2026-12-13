@@ -18,6 +18,66 @@
       year: 2025,
       caption: "Red, 2025. 19.75x19.75 Oil on Wood Panel.",
     },
+    {
+      src: "Words Mean Nothing.jpg",
+      alt: "Words Mean Nothing",
+      year: 2026,
+      caption: "Words Mean Nothing, 2026. Photography.",
+    },
+    {
+      src: "Who are you watching copy.jpg",
+      alt: "Who are you watching copy",
+      year: 2026,
+      caption: "Who are you watching copy, 2026. Photography.",
+    },
+    {
+      src: "Please Remember Me .jpg",
+      alt: "Please Remember Me",
+      year: 2026,
+      caption: "Please Remember Me, 2026. Photography.",
+    },
+    {
+      src: "mourner.jpg",
+      alt: "Mourner",
+      year: 2026,
+      caption: "Mourner, 2026. Photography.",
+    },
+    {
+      src: "Intervention.jpg",
+      alt: "Intervention",
+      year: 2026,
+      caption: "Intervention, 2026. Photography.",
+    },
+    {
+      src: "I See You .jpg",
+      alt: "I See You",
+      year: 2026,
+      caption: "I See You, 2026. Photography.",
+    },
+    {
+      src: "Exposure .jpg",
+      alt: "Exposure",
+      year: 2026,
+      caption: "Exposure, 2026. Photography.",
+    },
+    {
+      src: "Cut.jpg",
+      alt: "Cut",
+      year: 2026,
+      caption: "Cut, 2026. Photography.",
+    },
+    {
+      src: "Becoming a Ghost in My Own Home.jpg",
+      alt: "Becoming a Ghost in My Own Home",
+      year: 2026,
+      caption: "Becoming a Ghost in My Own Home, 2026. Photography.",
+    },
+    {
+      src: "AutoDim.jpg",
+      alt: "AutoDim",
+      year: 2026,
+      caption: "AutoDim, 2026. Photography.",
+    },
   ];
 
   const main = document.querySelector("[data-portfolio-year]");

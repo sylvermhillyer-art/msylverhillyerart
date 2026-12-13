@@ -511,6 +511,12 @@ body {
   color: var(--ink);
 }
 
+.home-menu a[href="group-shows.html"],
+.home-menu a[href="2027.html"],
+.home-menu a[href="2024.html"] {
+  display: none;
+}
+
 .portfolio-menu-item,
 .exhibitions-menu-item {
   position: relative;
@@ -1185,6 +1191,14 @@ body {
   text-align: center;
 }
 
+.portfolio-photo-placeholder:not(:has(img)),
+.interoception-photo-placeholder:not(:has(img)),
+.interoception-statement-placeholder:not(:has(img)),
+.photo-lightbox-placeholder:not(:has(img)),
+.work-grid article:not(:has(img)) {
+  display: none;
+}
+
 .photo-lightbox-close {
   position: absolute;
   top: 10px;
@@ -1378,7 +1392,7 @@ body {
     transform: translateY(0);
     visibility: visible;
     pointer-events: auto;
-    transition: transform 500ms ease, visibility 0s;
+    transition: transform 2000ms ease, visibility 0s;
   }
 
   .menu-wrap:hover .home-menu:not(.is-open):not(.closing-locked),
@@ -1503,6 +1517,10 @@ body {
 }
 
 @media (max-width: 600px) {
+  .photo-lightbox-image {
+    touch-action: pan-y;
+  }
+
   .home-hero {
     min-height: 0;
     padding: 24px 12px 0;
