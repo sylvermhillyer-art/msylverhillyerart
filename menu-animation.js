@@ -95,6 +95,11 @@
 
       parentLink.addEventListener("click", (event) => {
         if (!mobileMenuQuery.matches) return;
+        if (
+          homeMenu.classList.contains("is-open")
+          && activeMobileSubmenu === item
+          && item.classList.contains("portfolio-menu-item")
+        ) return;
         event.preventDefault();
         event.stopPropagation();
         if (!homeMenu.classList.contains("is-open") || activeMobileSubmenu === item) {
