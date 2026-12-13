@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2024</title>
-  <link rel="stylesheet" href="styles.css?v=90">
-  <script src="menu-animation.js?v=9" defer></script>
+  <link rel="stylesheet" href="styles.css?v=102">
+  <script src="menu-animation.js?v=11" defer></script>
 </head>
 <body class="inner-page">
   <header class="home-header">
@@ -19,9 +19,7 @@
           <a href="exhibitions.html">EXHIBITIONS</a>
           <nav class="exhibitions-submenu" aria-label="Exhibitions">
             <a href="interoception.html">Interoception</a>
-            <a href="on-the-nature-of.html">On The Nature Of</a>
-            <a href="byu-student-exhibition-2026.html">BYU Student Exhibition 2026</a>
-            <a href="byu-student-exhibition-2024.html">BYU Student Exhibition 2024</a>
+            <a href="group-shows.html">Group Shows</a>
           </nav>
         </div>
         <div class="portfolio-menu-item">
@@ -36,7 +34,12 @@
     </div>
     <a class="home-name" href="index.html">M. SYLVER HILLYER</a>
     </header>
-  <main class="simple-page"><h1>2024</h1></main>
+  <main class="simple-page portfolio-page portfolio-year-page" data-portfolio-year="2024">
+    <h1>2024</h1>
+    <div class="portfolio-grid-wrap portfolio-year-gallery">
+      <div class="portfolio-photo-grid" aria-label="2024 portfolio artworks"></div>
+    </div>
+  </main>
   <script>
     const menuButton = document.querySelector(".menu-button");
     const homeMenu = document.getElementById("home-menu");
@@ -46,6 +49,7 @@
       homeMenu.classList.toggle("is-open", !open);
     });
   </script>
-  <script src="photo-lightbox.js?v=2"></script>
+  <script src="portfolio-artworks.js?v=1"></script>
+  <script src="photo-lightbox.js?v=3"></script>
 </body>
 </html>

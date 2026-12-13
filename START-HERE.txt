@@ -1,0 +1,33 @@
+M. SYLVER HILLYER WEBSITE — PROJECT HANDOFF
+
+To continue editing:
+1. Extract this project folder.
+2. Open the folder in VS Code.
+3. Edit the HTML pages and styles.css.
+4. Open index.html, or run the folder with a local web server to preview it.
+
+FILES
+- index.html: split-screen landing page; image upload, drag-to-position, reset, and TIFF display support.
+- home.html: hero page and selected-work section.
+- about.html: biography and contact details.
+- portfolio.html and contact.html: destination pages.
+- 2024.html, 2025.html, 2026.html, 2027.html: portfolio year pages.
+- styles.css: shared layout, colors, and responsive styling.
+- landing-page.png: default landing-page photo.
+
+CURRENT DESIGN
+- Landing page is split 50/50: photo on the left and #4ADAF1 panel on the right.
+- Landing photo can be uploaded, dragged within its panel, and reset to its default position.
+- HOME, ABOUT, PORTFOLIO, CONTACT, and year pages share a sticky header.
+- Header has a left hamburger menu, centered site title, and right-side social icons.
+- Menu order is HOME, PORTFOLIO, ABOUT, CONTACT.
+- Hovering PORTFOLIO expands the indented year links in descending order (2027 to 2024).
+- Menu uses dark blue (#022A55) with light-blue (#4ADAF1) hover states.
+- Portfolio year submenu transition is 500ms.
+
+NOTES
+- Uploaded photos and their crop position are stored in the browser's local storage.
+  They are not included in this project folder; keep a copy of any uploaded image
+  you want to reuse.
+- TIFF display uses the UTIF decoder loaded from jsDelivr, so an internet connection
+  is needed to load that decoder.

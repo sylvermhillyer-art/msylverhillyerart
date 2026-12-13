@@ -1,11 +1,32 @@
 (() => {
   const homeMenu = document.getElementById("home-menu");
   const menuWrap = homeMenu && homeMenu.closest(".menu-wrap");
+  const menuButton = menuWrap && menuWrap.querySelector(".menu-button");
+  const mobileMenuQuery = window.matchMedia("(max-width: 900px)");
+  const submenuItems = homeMenu
+    ? Array.from(homeMenu.querySelectorAll(".exhibitions-menu-item, .portfolio-menu-item"))
+    : [];
   let closeWatchFrame = 0;
   let closeHoverTimer = 0;
   let reopenHoverTimer = 0;
   let closeAfterOpening = false;
   let closeThresholdReached = false;
+  let activeMobileSubmenu = null;
+  let mobileSubmenuTimer = 0;
+  let mobileNavigationTimer = 0;
+
+  const clearMobileSubmenuTimer = () => {
+    if (mobileSubmenuTimer) {
+      window.clearTimeout(mobileSubmenuTimer);
+      mobileSubmenuTimer = 0;
+    }
+  };
+
+  const resetMobileSubmenus = () => {
+    clearMobileSubmenuTimer();
+    submenuItems.forEach((item) => item.classList.remove("is-expanded"));
+    activeMobileSubmenu = null;
+  };
 
   const cancelCloseHoverTimer = () => {
     if (closeHoverTimer) {
@@ -59,7 +80,73 @@
   };
 
   if (homeMenu && menuWrap) {
+    if (menuButton) {
+      menuButton.addEventListener("click", () => {
+        if (!mobileMenuQuery.matches || homeMenu.classList.contains("is-open")) {
+          return;
+        }
+        resetMobileSubmenus();
+      });
+    }
+
+    submenuItems.forEach((item) => {
+      const parentLink = item.querySelector(":scope > a");
+      if (!parentLink) return;
+
+      parentLink.addEventListener("click", (event) => {
+        if (!mobileMenuQuery.matches) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (!homeMenu.classList.contains("is-open") || activeMobileSubmenu === item) {
+          return;
+        }
+
+        clearMobileSubmenuTimer();
+        if (!activeMobileSubmenu) {
+          item.classList.add("is-expanded");
+          activeMobileSubmenu = item;
+          return;
+        }
+
+        activeMobileSubmenu.classList.remove("is-expanded");
+        activeMobileSubmenu = null;
+        mobileSubmenuTimer = window.setTimeout(() => {
+          mobileSubmenuTimer = 0;
+          if (homeMenu.classList.contains("is-open")) {
+            item.classList.add("is-expanded");
+            activeMobileSubmenu = item;
+          }
+        }, 500);
+      });
+    });
+
+    homeMenu.addEventListener("click", (event) => {
+      if (!mobileMenuQuery.matches || !(event.target instanceof Element)) return;
+      const link = event.target.closest("a");
+      if (!link || !homeMenu.contains(link) || event.defaultPrevented) return;
+      if (link.parentElement.matches(".exhibitions-menu-item, .portfolio-menu-item")) return;
+
+      event.preventDefault();
+      resetMobileSubmenus();
+      if (mobileNavigationTimer) {
+        window.clearTimeout(mobileNavigationTimer);
+      }
+      const pagePreload = document.createElement("link");
+      pagePreload.rel = "prefetch";
+      pagePreload.href = link.href;
+      document.head.append(pagePreload);
+      if (menuButton) {
+        menuButton.setAttribute("aria-expanded", "false");
+      }
+      homeMenu.classList.remove("is-open", "hover-open");
+      mobileNavigationTimer = window.setTimeout(() => {
+        mobileNavigationTimer = 0;
+        window.location.assign(link.href);
+      }, 5000);
+    });
+
     menuWrap.addEventListener("pointerenter", () => {
+      if (mobileMenuQuery.matches) return;
       cancelCloseHoverTimer();
       closeAfterOpening = false;
 
@@ -81,6 +168,7 @@
     });
 
     menuWrap.addEventListener("pointerleave", () => {
+      if (mobileMenuQuery.matches) return;
       cancelReopenHoverTimer();
       cancelCloseHoverTimer();
       closeHoverTimer = window.setTimeout(closeMenu, 250);

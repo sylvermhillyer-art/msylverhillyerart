@@ -18,16 +18,47 @@
   closeButton.setAttribute("aria-label", "Close enlarged photograph");
   closeButton.innerHTML = "&times;";
 
+  const previousButton = document.createElement("button");
+  previousButton.className = "photo-lightbox-nav photo-lightbox-prev";
+  previousButton.type = "button";
+  previousButton.setAttribute("aria-label", "View previous photograph");
+  previousButton.innerHTML = '<span class="photo-lightbox-arrow" aria-hidden="true"></span>';
+
+  const nextButton = document.createElement("button");
+  nextButton.className = "photo-lightbox-nav photo-lightbox-next";
+  nextButton.type = "button";
+  nextButton.setAttribute("aria-label", "View next photograph");
+  nextButton.innerHTML = '<span class="photo-lightbox-arrow" aria-hidden="true"></span>';
+
   const lightboxImage = document.createElement("img");
   lightboxImage.className = "photo-lightbox-image";
   lightboxImage.alt = "";
+
+  const lightboxCaption = document.createElement("p");
+  lightboxCaption.className = "photo-lightbox-caption";
+  lightboxCaption.hidden = true;
+
+  const lightboxMedia = document.createElement("div");
+  lightboxMedia.className = "photo-lightbox-media";
+  lightboxMedia.append(lightboxImage, lightboxCaption);
+
+  const alignLightboxMedia = () => {
+    if (lightboxImage.hidden || !dialog.open) return;
+    lightboxMedia.style.width = "auto";
+    const imageWidth = lightboxImage.getBoundingClientRect().width;
+    if (imageWidth > 0) {
+      lightboxMedia.style.width = `${imageWidth}px`;
+    }
+  };
+  lightboxImage.addEventListener("load", alignLightboxMedia);
+  window.addEventListener("resize", alignLightboxMedia);
 
   const lightboxPlaceholder = document.createElement("div");
   lightboxPlaceholder.className = "photo-lightbox-placeholder";
   lightboxPlaceholder.hidden = true;
   lightboxPlaceholder.innerHTML = "Photo placeholder<br>6000 x 4000 px";
 
-  dialog.append(closeButton, lightboxImage, lightboxPlaceholder);
+  dialog.append(closeButton, previousButton, nextButton, lightboxMedia, lightboxPlaceholder);
   document.body.append(dialog);
 
   photos.forEach((photo) => {
@@ -57,19 +88,58 @@
       : null;
   };
 
+  let currentPhotoIndex = -1;
+
+  const updateNavigation = () => {
+    previousButton.hidden = currentPhotoIndex <= 0;
+    nextButton.hidden = currentPhotoIndex < 0 || currentPhotoIndex >= photos.length - 1;
+  };
+
   const openPhoto = (photo) => {
+    currentPhotoIndex = photos.indexOf(photo);
     lightboxImage.hidden = false;
     lightboxPlaceholder.hidden = true;
+    lightboxMedia.style.width = "auto";
     lightboxImage.src = photo.currentSrc || photo.src;
     lightboxImage.alt = photo.alt;
-    dialog.showModal();
+    const item = photo.closest(".portfolio-photo-item");
+    const caption = (item && item.dataset.caption) || photo.dataset.lightboxCaption || "";
+    const captionHref = photo.dataset.lightboxCaptionHref;
+    lightboxCaption.replaceChildren();
+    if (captionHref) {
+      const captionLink = document.createElement("a");
+      captionLink.href = captionHref;
+      captionLink.textContent = caption;
+      lightboxCaption.append(captionLink);
+    } else {
+      lightboxCaption.textContent = caption;
+    }
+    lightboxCaption.hidden = !caption;
+    lightboxMedia.hidden = false;
+    updateNavigation();
+    if (!dialog.open) dialog.showModal();
+    requestAnimationFrame(alignLightboxMedia);
   };
 
   const openPlaceholder = () => {
     lightboxImage.hidden = true;
+    lightboxCaption.hidden = true;
+    lightboxMedia.hidden = true;
     lightboxPlaceholder.hidden = false;
+    currentPhotoIndex = -1;
+    updateNavigation();
     dialog.showModal();
   };
+
+  previousButton.addEventListener("click", () => {
+    if (currentPhotoIndex > 0) openPhoto(photos[currentPhotoIndex - 1]);
+  });
+
+  nextButton.addEventListener("click", () => {
+    if (currentPhotoIndex >= 0 && currentPhotoIndex < photos.length - 1) {
+      openPhoto(photos[currentPhotoIndex + 1]);
+    }
+  });
 
   main.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;
@@ -110,6 +180,14 @@
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && dialog.open) {
       dialog.close();
+      return;
+    }
+    if (!dialog.open) return;
+    if (event.key === "ArrowLeft" && currentPhotoIndex > 0) {
+      openPhoto(photos[currentPhotoIndex - 1]);
+    }
+    if (event.key === "ArrowRight" && currentPhotoIndex >= 0 && currentPhotoIndex < photos.length - 1) {
+      openPhoto(photos[currentPhotoIndex + 1]);
     }
   });
 })();
