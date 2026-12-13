@@ -90,7 +90,7 @@
     : artworks.filter((artwork) => String(artwork.year) === selectedYear);
 
   const fragment = document.createDocumentFragment();
-  selectedArtworks.forEach((artwork) => {
+  selectedArtworks.forEach((artwork, index) => {
     const figure = document.createElement("figure");
     figure.className = "portfolio-photo-item";
     figure.dataset.caption = artwork.caption;
@@ -98,7 +98,10 @@
 
     const image = document.createElement("img");
     image.className = "portfolio-photo-image";
-    image.src = artwork.src;
+    image.loading = index < 3 ? "eager" : "lazy";
+    image.decoding = "async";
+    image.dataset.lightboxSrc = artwork.src;
+    image.src = `optimized/${artwork.src}`;
     image.alt = artwork.alt;
 
     figure.append(image);

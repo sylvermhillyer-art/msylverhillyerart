@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>M. Sylver Hillyer</title>
   <link rel="stylesheet" href="styles.css?v=106">
-  <script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"></script>
 </head>
 <body>
   <main class="landing">
@@ -66,6 +65,25 @@
       }
     }
 
+    let tiffDecoderPromise;
+    function loadTiffDecoder() {
+      if (window.UTIF) return Promise.resolve();
+      if (!tiffDecoderPromise) {
+        tiffDecoderPromise = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js";
+          script.onload = resolve;
+          script.onerror = () => {
+            tiffDecoderPromise = null;
+            script.remove();
+            reject(new Error("The TIFF image decoder could not load."));
+          };
+          document.head.append(script);
+        });
+      }
+      return tiffDecoderPromise;
+    }
+
     function tifToPng(arrayBuffer) {
       if (!window.UTIF) {
         throw new Error("The TIFF image decoder could not load.");
@@ -96,6 +114,7 @@
       }
 
       try {
+        await loadTiffDecoder();
         let arrayBuffer;
         if (source instanceof ArrayBuffer) {
           arrayBuffer = source;

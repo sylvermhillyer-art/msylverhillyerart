@@ -100,7 +100,7 @@
     lightboxImage.hidden = false;
     lightboxPlaceholder.hidden = true;
     lightboxMedia.style.width = "auto";
-    lightboxImage.src = photo.currentSrc || photo.src;
+    lightboxImage.src = photo.dataset.lightboxSrc || photo.currentSrc || photo.src;
     lightboxImage.alt = photo.alt;
     const item = photo.closest(".portfolio-photo-item");
     const caption = (item && item.dataset.caption) || photo.dataset.lightboxCaption || "";
