@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>M. Sylver Hillyer</title>
-  <link rel="stylesheet" href="styles.css?v=90">
+  <link rel="stylesheet" href="styles.css?v=103">
   <script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"></script>
 </head>
 <body>
@@ -32,7 +32,7 @@
     const reset = document.getElementById("photo-reset");
 
     const cropScale = 1.15;
-    const cropOffsetX = 40;
+    const cropOffsetX = window.matchMedia("(max-width: 900px)").matches ? 0 : 40;
     let offsetX = 0;
     let offsetY = 0;
     let dragging = false;
@@ -127,7 +127,7 @@
     }
     applyImageSettings();
 
-    upload.addEventListener("change", async () => {
+    if (upload) upload.addEventListener("change", async () => {
       const file = upload.files && upload.files[0];
       if (!file) return;
 
@@ -148,7 +148,7 @@
       saveSettings();
     });
 
-    reset.addEventListener("click", () => {
+    if (reset) reset.addEventListener("click", () => {
       offsetX = 0;
       offsetY = 0;
       applyImageSettings();
