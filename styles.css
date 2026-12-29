@@ -21,6 +21,34 @@ body {
   background: #dceff7;
 }
 
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 20px 48px;
+  padding: 32px 24px;
+  background: var(--ink);
+  color: var(--panel);
+  font-size: 20px;
+}
+
+.site-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-footer-email {
+  display: block;
+  width: min(280px, 100%);
+}
+
+.site-footer-email img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .landing {
   position: relative;
   display: grid;
@@ -43,7 +71,29 @@ body {
   height: 100%;
   background: #1a3d67;
   overflow: hidden;
+  cursor: grab;
 }
+
+.photo-message-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.photo-message {
+  position: absolute;
+  color: var(--panel);
+  font-size: clamp(24px, 2.5vw, 36px);
+  white-space: nowrap;
+}
+
+.photo-message-left { right: calc(var(--photo-edge, 107.5%) + 100vw); }
+.photo-message-center { left: 50%; transform: translateX(-50%); }
+.photo-message-right { left: calc(var(--photo-edge, 107.5%) + 100vw); }
+.photo-message-top { bottom: calc(var(--photo-edge, 107.5%) + 100vh); }
+.photo-message-middle { top: 50%; transform: translateY(-50%); }
+.photo-message-bottom { top: calc(var(--photo-edge, 107.5%) + 100vh); }
 
 .photo-panel img {
   display: block;
@@ -52,6 +102,8 @@ body {
   position: absolute;
   inset: 0;
   transform-origin: 50% 50%;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -626,18 +678,9 @@ body {
 
 .home-scroll-sequence.is-sequence-enabled .home-work {
   position: sticky;
-  top: clamp(290px, 48vh, 360px);
+  top: var(--work-sticky-top);
   z-index: 2;
-  will-change: opacity, transform;
-}
-
-.home-scroll-sequence.is-sequence-complete .home-hero {
-  position: relative;
-}
-
-.home-scroll-sequence.is-sequence-complete .home-work {
-  position: relative;
-  top: auto;
+  margin-top: var(--work-overlap);
 }
 
 .home-hero-copy {
@@ -647,14 +690,13 @@ body {
   color: #001f36;
 }
 
-.home-scroll-sequence.is-sequence-enabled .home-hero-copy,
-.home-scroll-sequence.is-sequence-enabled .scroll-down {
-  will-change: opacity;
-}
-
 .home-scroll-sequence.is-sequence-enabled .home-work h2,
 .home-scroll-sequence.is-sequence-enabled .work-grid article {
   will-change: opacity;
+}
+
+.home-scroll-sequence.is-sequence-enabled .work-grid article:focus-within {
+  opacity: 1 !important;
 }
 
 .home-hero-copy h1 {

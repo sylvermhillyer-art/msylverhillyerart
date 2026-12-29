@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HOME</title>
-  <link rel="stylesheet" href="styles.css?v=108">
-  <script src="menu-animation.js?v=12" defer></script>
+  <link rel="stylesheet" href="styles.css?v=113">
+  <script src="menu-animation.js?v=14" defer></script>
 </head>
 <body class="home-page">
   <header class="home-header">
@@ -84,6 +84,10 @@
       <div class="work-transition-spacer" aria-hidden="true"></div>
     </div>
   </main>
+  <footer class="site-footer">
+    <a href="https://www.instagram.com/m.sylverhillyer_art/" target="_blank" rel="noopener noreferrer">@m.sylverhillyer_art</a>
+    <a class="site-footer-email" href="mailto:sylvermhillyer.art@gmail.com"><img src="contact-email-footer.png" alt="sylvermhillyer.art@gmail.com"></a>
+  </footer>
   <script>
     const menuButton = document.querySelector(".menu-button");
     const homeMenu = document.getElementById("home-menu");
@@ -110,133 +114,121 @@
     });
 
     const scrollSequence = document.querySelector(".home-scroll-sequence");
-    const heroCopy = document.querySelector(".home-hero-copy");
+    const hero = document.querySelector(".home-hero");
     const scrollDown = document.querySelector(".scroll-down");
     const workSection = document.querySelector(".home-work");
     const workHeading = workSection.querySelector("h2");
     const workCards = Array.from(workSection.querySelectorAll(".work-grid article"));
 
-    if (
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      && !window.matchMedia("(max-width: 600px)").matches
-    ) {
-      let sequenceStart = 0;
-      let headingFadeStart = 0;
-      let cardFadeStarts = [];
-      let photosComplete = 0;
-      let movementDistance = 0;
-      let releaseScrollY = 0;
-      let spacerDistance = 0;
+    {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const mobile = window.matchMedia("(max-width: 600px)");
+      let rows = [];
+      let riseDistance = 0;
       let scrollPending = false;
-      let sequenceComplete = false;
-      const heroFadeDistance = 120;
-      const headingFadeDuration = 80;
-      const photoFadeDuration = 80;
-      const photoStagger = 30;
-      const postFadeMovement = 80;
+      const rowFadeDistance = 360;
+      const pinnedDistance = rowFadeDistance;
 
       const measureSequence = () => {
-        scrollSequence.classList.remove("is-sequence-enabled", "is-sequence-complete");
-        scrollSequence.style.removeProperty("--work-transition-distance");
+        scrollSequence.classList.remove("is-sequence-enabled");
+        hero.style.removeProperty("transform");
+        workSection.style.removeProperty("transform");
+        workSection.style.removeProperty("padding-bottom");
+        scrollSequence.style.removeProperty("--work-overlap");
+        scrollSequence.style.removeProperty("--work-sticky-top");
         const workTop = workSection.getBoundingClientRect().top + window.scrollY;
+        const arrowBottom = scrollDown.getBoundingClientRect().bottom + window.scrollY;
+        const stickyTop = arrowBottom + 8;
 
+        scrollSequence.style.setProperty("--work-overlap", `${stickyTop - workTop}px`);
+        scrollSequence.style.setProperty("--work-sticky-top", `${stickyTop}px`);
+        scrollSequence.style.setProperty("--work-transition-distance", `${pinnedDistance}px`);
         scrollSequence.classList.add("is-sequence-enabled");
-        const stickyTop = parseFloat(getComputedStyle(workSection).top);
-        const availableDistance = Math.max(1, stickyTop + workSection.offsetHeight - window.innerHeight);
-        sequenceStart = workTop - stickyTop;
 
-        const headingTop = workHeading.getBoundingClientRect().top + window.scrollY;
-        headingFadeStart = Math.max(heroFadeDistance, headingTop - window.innerHeight + 40);
-        const headingFadeEnd = headingFadeStart + headingFadeDuration;
-        const photoPinStart = sequenceStart - 150;
-        cardFadeStarts = workCards.map((card, index) => {
-          const photoTop = card.querySelector("div").getBoundingClientRect().top + window.scrollY;
-          const visibilityStart = photoTop - window.innerHeight + 50;
-          return Math.max(headingFadeEnd, visibilityStart, photoPinStart) + index * photoStagger;
+        const sectionTop = workSection.getBoundingClientRect().top;
+        const headingOffset = workHeading.getBoundingClientRect().top - sectionTop;
+        riseDistance = Math.max(0, (arrowBottom + window.innerHeight) / 2 - stickyTop - headingOffset);
+        rows = [];
+        workCards.forEach((card) => {
+          if (getComputedStyle(card).display === "none") return;
+          const rowTop = Math.round(card.getBoundingClientRect().top - sectionTop);
+          let row = rows.find((item) => item.top === rowTop);
+          if (!row) {
+            const previousRow = rows[rows.length - 1];
+            const visibilityStart = pinnedDistance + Math.max(0, stickyTop + rowTop - window.innerHeight + 80);
+            row = {
+              top: rowTop,
+              start: previousRow ? Math.max(previousRow.start + rowFadeDistance, visibilityStart) : 0,
+              cards: []
+            };
+            rows.push(row);
+          }
+          row.cards.push(card);
         });
-        photosComplete = Math.max(...cardFadeStarts.map((start) => start + photoFadeDuration));
-        movementDistance = Math.min(postFadeMovement, Math.max(0, availableDistance - (photosComplete - sequenceStart) - 1));
-        releaseScrollY = photosComplete + movementDistance;
-        spacerDistance = releaseScrollY - sequenceStart;
-        scrollSequence.style.setProperty("--work-transition-distance", `${spacerDistance}px`);
+        if (rows.length) {
+          const lastRow = rows[rows.length - 1];
+          const remainingScroll = lastRow.start + rowFadeDistance
+            - (document.documentElement.scrollHeight - window.innerHeight);
+          if (remainingScroll > 0) {
+            const padding = parseFloat(getComputedStyle(workSection).paddingBottom);
+            const emptySpace = Math.max(0, workSection.getBoundingClientRect().bottom
+              - lastRow.cards[0].getBoundingClientRect().bottom - padding);
+            workSection.style.paddingBottom = `${padding + emptySpace + remainingScroll + 1}px`;
+          }
+        }
       };
 
       const updateSequence = () => {
-        if (sequenceComplete) {
-          if (window.scrollY >= sequenceStart) {
-            return;
-          }
-          sequenceComplete = false;
-          scrollDown.removeAttribute("aria-hidden");
-          scrollDown.removeAttribute("tabindex");
-          measureSequence();
-        }
-
         const scrollPosition = window.scrollY;
-        const heroFade = Math.min(Math.max(scrollPosition / heroFadeDistance, 0), 1);
-        const headingFade = Math.min(Math.max((scrollPosition - headingFadeStart) / headingFadeDuration, 0), 1);
-
-        heroCopy.style.opacity = String(1 - heroFade);
-        scrollDown.style.opacity = String(1 - heroFade);
-        workHeading.style.opacity = String(headingFade);
-        workCards.forEach((card, index) => {
-          const photoFade = Math.min(Math.max((scrollPosition - cardFadeStarts[index]) / photoFadeDuration, 0), 1);
-          card.style.opacity = String(photoFade);
+        const progress = Math.min(scrollPosition / pinnedDistance, 1);
+        hero.style.transform = `translateY(${-Math.max(0, scrollPosition - pinnedDistance)}px)`;
+        workSection.style.transform = `translateY(${riseDistance * (1 - progress)}px)`;
+        workHeading.style.opacity = String(progress);
+        rows.forEach((row) => {
+          const opacity = Math.min(Math.max((scrollPosition - row.start) / rowFadeDistance, 0), 1);
+          row.cards.forEach((card) => { card.style.opacity = String(opacity); });
         });
-
-        const moveDistance = Math.min(movementDistance, Math.max(0, scrollPosition - photosComplete));
-        workSection.style.transform = `translateY(${-moveDistance}px)`;
-
-        if (scrollPosition >= releaseScrollY) {
-          const overscroll = scrollPosition - releaseScrollY;
-          const finalScrollY = sequenceStart + movementDistance + overscroll;
-
-          workSection.style.transform = `translateY(${-movementDistance - overscroll}px)`;
-          scrollSequence.classList.remove("is-sequence-enabled");
-          scrollSequence.classList.add("is-sequence-complete");
-          scrollSequence.style.removeProperty("--work-transition-distance");
-          sequenceComplete = true;
-          heroCopy.style.opacity = "0";
-          scrollDown.style.opacity = "0";
-          scrollDown.setAttribute("aria-hidden", "true");
-          scrollDown.setAttribute("tabindex", "-1");
-          workHeading.style.removeProperty("opacity");
-          workCards.forEach((card) => card.style.removeProperty("opacity"));
-          workSection.style.removeProperty("transform");
-          window.scrollTo({ top: finalScrollY, behavior: "instant" });
-          return;
-        }
       };
 
       const onScroll = () => {
-        if (!scrollPending) {
+        if (scrollSequence.classList.contains("is-sequence-enabled") && !scrollPending) {
           scrollPending = true;
           window.requestAnimationFrame(() => {
             scrollPending = false;
-            updateSequence();
+            if (scrollSequence.classList.contains("is-sequence-enabled")) updateSequence();
           });
         }
       };
 
-      measureSequence();
-      updateSequence();
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", () => {
-        if (!sequenceComplete && window.scrollY < sequenceStart) {
-          measureSequence();
-          updateSequence();
+      const configureSequence = () => {
+        if (reducedMotion.matches || mobile.matches) {
+          scrollSequence.classList.remove("is-sequence-enabled");
+          hero.style.removeProperty("transform");
+          workSection.style.removeProperty("transform");
+          workSection.style.removeProperty("padding-bottom");
+          workHeading.style.removeProperty("opacity");
+          workCards.forEach((card) => card.style.removeProperty("opacity"));
+          return;
         }
-      });
+        measureSequence();
+        updateSequence();
+      };
+
+      configureSequence();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", configureSequence);
+      reducedMotion.addEventListener("change", configureSequence);
 
       scrollDown.addEventListener("click", (event) => {
+        if (!scrollSequence.classList.contains("is-sequence-enabled")) return;
         event.preventDefault();
         window.scrollTo({
-          top: releaseScrollY,
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+          top: pinnedDistance,
+          behavior: "smooth"
         });
       });
     }
   </script>
-  <script src="photo-lightbox.js?v=5"></script>
+  <script src="photo-lightbox.js?v=7"></script>
 </body>
 </html>
